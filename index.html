@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHERPULSE AI | Real-Time Google & Market Intelligence Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #060918;
+            --cyan: #00f5d4;
+            --purple: #9b5de5;
+            --pink: #f15bb5;
+            --amber: #fee440;
+            --blue: #00bbf9;
+            --emerald: #10b981;
+            --danger: #ff4d6d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 12% 12%, #18204a 0%, #070b1c 48%, #040610 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Glassmorphism Surfaces */
+        .glass-panel {
+            background: rgba(15, 23, 48, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(99, 102, 241, 0.28);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(23, 35, 70, 0.78), rgba(12, 18, 38, 0.88));
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0, 245, 212, 0.4);
+            box-shadow: 0 12px 28px rgba(0, 245, 212, 0.12);
+        }
+
+        /* Neon Top Borders */
+        .border-top-cyan { border-top: 3px solid var(--cyan); }
+        .border-top-purple { border-top: 3px solid var(--purple); }
+        .border-top-pink { border-top: 3px solid var(--pink); }
+        .border-top-emerald { border-top: 3px solid var(--emerald); }
+        .border-top-amber { border-top: 3px solid var(--amber); }
+
+        /* Logo Orb */
+        .logo-orb {
+            background: linear-gradient(135deg, var(--cyan), var(--purple), var(--pink));
+            box-shadow: 0 0 22px rgba(0, 245, 212, 0.5);
+        }
+
+        /* Gradient Text */
+        .gradient-title {
+            background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 55%, var(--pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Ticker Animation */
+        .ticker-wrapper {
+            overflow: hidden;
+            position: relative;
+            background: rgba(0, 245, 212, 0.06);
+            border: 1px solid rgba(0, 245, 212, 0.24);
+        }
+
+        .ticker-track {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marqueeScroll 32s linear infinite;
+        }
+
+        .ticker-wrapper:hover .ticker-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Pulsing Dot */
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { opacity: 0.4; transform: scale(1.25); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .live-dot {
+            animation: livePulse 1.2s infinite;
+        }
+
+        /* Tab Buttons */
+        .tab-btn {
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .tab-btn:hover {
+            background: rgba(99, 102, 241, 0.16);
+            color: #ffffff;
+        }
+        .tab-btn.active {
+            background: linear-gradient(90deg, rgba(0, 245, 212, 0.18), rgba(155, 93, 229, 0.25));
+            border-color: rgba(0, 245, 212, 0.5);
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(0, 245, 212, 0.15);
+        }
+
+        /* Tab Panels */
+        .tab-panel {
+            display: none;
+            animation: panelFade 0.25s ease-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes panelFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(7, 11, 25, 0.6); }
+        ::-webkit-scrollbar-thumb { background: rgba(155, 93, 229, 0.5); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+    <!-- Sticky Top Live Command Bar -->
+    <header class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-xl border-b border-indigo-500/30 px-4 lg:px-6 py-3">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg bg-slate-800/80 text-cyan-300 border border-cyan-500/30" aria-label="Toggle Menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                <div class="w-9 h-9 rounded-xl logo-orb flex items-center justify-center font-extrabold text-slate-950 text-sm">
+                    Æ
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-white leading-tight">
+                        AETHERPULSE <span class="bg-gradient-to-r from-cyan-300 via-purple-400 to-pink-400 bg-clip-text text-transparent">AI</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Real-Time Google Telemetry & Cloud Intelligence</p>
+                </div>
+            </div>
+
+            <!-- Live Scrolling Ticker -->
+            <div class="ticker-wrapper rounded-xl px-3 py-1.5 flex-1 min-w-[240px] max-w-2xl order-3 lg:order-2">
+                <div id="topTickerTrack" class="ticker-track font-mono-code text-xs text-cyan-300">
+                    INITIALIZING GOOGLE REAL-TIME MARKET & SEARCH STREAM...
+                </div>
+            </div>
+
+            <!-- Live Controls -->
+            <div class="flex items-center gap-2.5 order-2 lg:order-3">
+                <div id="streamBadge" class="flex items-center gap-2 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 px-3 py-1.5 rounded-full text-xs font-bold">
+                    <span id="streamDot" class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                    <span id="streamStatusText">LIVE • 1s SYNC</span>
+                </div>
+                <div id="liveClock" class="font-mono-code text-xs sm:text-sm bg-slate-900/90 border border-slate-700/80 px-3 py-1.5 rounded-xl text-amber-300 font-semibold">
+                    --:--:--
+                </div>
+                <button onclick="captureTelemetrySnapshot()" class="bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-500 hover:to-pink-400 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg shadow-pink-500/20 transition cursor-pointer">
+                    + Log Snapshot
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout Container -->
+    <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-66px)]">
+
+        <!-- Left Navigation Sidebar (12 Functional Tabs) -->
+        <aside id="sidebarDrawer" class="hidden lg:flex flex-col justify-between w-full lg:w-72 bg-slate-950/80 border-b lg:border-b-0 lg:border-r border-indigo-500/25 p-4 shrink-0">
+            <div>
+                <div class="text-[11px] font-bold tracking-widest text-slate-400 uppercase px-2 mb-3">
+                    Command Modules (12 Tabs)
+                </div>
+                <nav id="tabNav" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
+                    <button class="tab-btn active flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-1">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300">01</span> Executive Command
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-2">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-purple-400/15 text-purple-300">02</span> Google Live Trends
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-3">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-pink-400/15 text-pink-300">03</span> Global Markets Live
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-4">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300">04</span> Live Watchlist
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-5">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-emerald-400/15 text-emerald-300">05</span> AI Sentiment Radar
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-6">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300">06</span> Cloud & GPU Telemetry
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-7">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-purple-400/15 text-purple-300">07</span> Crypto & FX Stream
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-8">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-pink-400/15 text-pink-300">08</span> Smart Alert Rules
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-9">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300">09</span> AI Research Briefs
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-10">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-emerald-400/15 text-emerald-300">10</span> Telemetry Snapshots
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-11">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300">11</span> Predictive Simulator
+                    </button>
+                    <button class="tab-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-300 text-left cursor-pointer" data-tab="tab-12">
+                        <span class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-purple-400/15 text-purple-300">12</span> System & API Config
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Live Engine Card -->
+            <div class="mt-6 p-4 rounded-2xl bg-gradient-to-br from-purple-900/40 via-slate-900/80 to-cyan-900/30 border border-purple-500/35">
+                <div class="flex items-center gap-2 text-xs font-extrabold text-cyan-300 mb-2">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                    PERSISTENT SYNC ENGINE
+                </div>
+                <div class="space-y-1 text-xs text-slate-300 font-mono-code">
+                    <div class="flex justify-between"><span>Edge Latency:</span> <strong id="sidebarLatency" class="text-emerald-400">18.4 ms</strong></div>
+                    <div class="flex justify-between"><span>Stream QPS:</span> <strong id="sidebarQps" class="text-pink-400">1,940/s</strong></div>
+                    <div class="flex justify-between"><span>Sync Storage:</span> <strong class="text-amber-300">ACTIVE</strong></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+
+            <!-- ========================================================= -->
+            <!-- TAB 01: EXECUTIVE COMMAND                                 -->
+            <!-- ========================================================= -->
+            <section id="tab-1" class="tab-panel active space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">01. Executive Command Center</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Unified 1-second telemetry across Google Search Velocity, Global Equities, and Cloud AI Nodes.</p>
+                    </div>
+                    <span class="font-mono-code text-xs font-bold px-3 py-1.5 rounded-xl bg-cyan-400/15 border border-cyan-400/40 text-cyan-300">
+                        REAL-TIME TICK: 1000ms
+                    </span>
+                </div>
+
+                <!-- 4 Colorful KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="glass-card border-top-cyan rounded-2xl p-5">
+                        <div class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">Google Search Velocity</div>
+                        <div id="kpiGoogleIndex" class="font-mono-code text-3xl font-extrabold text-white my-2">89.42</div>
+                        <div class="text-xs font-semibold text-emerald-400">▲ Live Google Index (0–100)</div>
+                    </div>
+                    <div class="glass-card border-top-purple rounded-2xl p-5">
+                        <div class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">AI Tokens Processed / Sec</div>
+                        <div id="kpiTokens" class="font-mono-code text-3xl font-extrabold text-white my-2">64,820</div>
+                        <div class="text-xs font-semibold text-purple-300">▲ Multi-Region Inference</div>
+                    </div>
+                    <div class="glass-card border-top-pink rounded-2xl p-5">
+                        <div class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">Telemetry Throughput</div>
+                        <div id="kpiNeonQps" class="font-mono-code text-3xl font-extrabold text-white my-2">1,985</div>
+                        <div class="text-xs font-semibold text-pink-300">● Queries / Second Live</div>
+                    </div>
+                    <div class="glass-card border-top-emerald rounded-2xl p-5">
+                        <div class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">Global AI Sentiment</div>
+                        <div id="kpiSentiment" class="font-mono-code text-3xl font-extrabold text-white my-2">78.6%</div>
+                        <div class="text-xs font-semibold text-emerald-400">▲ Strong Bullish Momentum</div>
+                    </div>
+                </div>
+
+                <!-- Live Streaming Chart + Top Market Movers -->
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <div class="glass-panel rounded-2xl p-5 xl:col-span-2">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm sm:text-base font-bold text-white">Live Google Search Velocity & AI Sentiment Curve</h3>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-pink-500/20 text-pink-300 border border-pink-500/40">STREAMING LIVE</span>
+                        </div>
+                        <div class="relative w-full h-64">
+                            <canvas id="mainLiveChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm sm:text-base font-bold text-white">Top Live Market Movers</h3>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">1s QUOTES</span>
+                        </div>
+                        <div id="execMarketList" class="divide-y divide-slate-800/80"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 02: GOOGLE LIVE TRENDS                                -->
+            <!-- ========================================================= -->
+            <section id="tab-2" class="tab-panel space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">02. Google Live Search Trends Intelligence</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Real-time search query velocity, breakout percentages, and regional demand spikes.</p>
+                    </div>
+                    <a href="https://trends.google.com/trends/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border border-cyan-400 text-cyan-300 hover:bg-cyan-400/10 text-xs font-bold transition">
+                        Open Google Trends ↗
+                    </a>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700/80 text-cyan-300 text-xs uppercase">
+                                <th class="py-3 px-4">Trending Search Topic</th>
+                                <th class="py-3 px-4">Primary Region</th>
+                                <th class="py-3 px-4">Live Interest Score</th>
+                                <th class="py-3 px-4">Queries / Sec</th>
+                                <th class="py-3 px-4">Breakout Velocity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="googleTrendsBody" class="divide-y divide-slate-800/70"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 03: GLOBAL MARKETS LIVE                               -->
+            <!-- ========================================================= -->
+            <section id="tab-3" class="tab-panel space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">03. Global Technology & Index Markets</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Second-by-second equity and index pricing with real-time delta percentages.</p>
+                    </div>
+                    <a href="https://www.google.com/finance/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border border-purple-400 text-purple-300 hover:bg-purple-400/10 text-xs font-bold transition">
+                        Verify on Google Finance ↗
+                    </a>
+                </div>
+                <div id="fullMarketCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 04: LIVE WATCHLIST (PERSISTENT STORAGE)               -->
+            <!-- ========================================================= -->
+            <section id="tab-4" class="tab-panel space-y-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">04. Persistent Portfolio & Asset Watchlist</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Add custom tickers, target prices, and categories—persisted automatically with live price updates.</p>
+                </div>
+
+                <!-- Add Asset Form -->
+                <div class="glass-panel rounded-2xl p-5">
+                    <form id="watchlistForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <input type="text" id="wlSymbol" placeholder="Symbol (e.g. TSLA)" required class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <input type="text" id="wlName" placeholder="Company / Asset Name" required class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <select id="wlCategory" class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <option value="AI & Cloud">AI & Cloud</option>
+                            <option value="Semiconductors">Semiconductors</option>
+                            <option value="Cybersecurity">Cybersecurity</option>
+                            <option value="Digital Assets">Digital Assets</option>
+                            <option value="Global Indices">Global Indices</option>
+                        </select>
+                        <input type="number" step="0.01" id="wlTarget" placeholder="Target Price ($)" required class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <button type="submit" class="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-extrabold rounded-xl px-4 py-2.5 text-sm transition cursor-pointer">
+                            + Add Asset
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Watchlist Table -->
+                <div class="glass-panel rounded-2xl p-5 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700/80 text-cyan-300 text-xs uppercase">
+                                <th class="py-3 px-4">Symbol</th>
+                                <th class="py-3 px-4">Asset Name</th>
+                                <th class="py-3 px-4">Category</th>
+                                <th class="py-3 px-4">Target Price</th>
+                                <th class="py-3 px-4">Live Price</th>
+                                <th class="py-3 px-4">24h Change</th>
+                                <th class="py-3 px-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="watchlistTableBody" class="divide-y divide-slate-800/70"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 05: AI SENTIMENT RADAR                                -->
+            <!-- ========================================================= -->
+            <section id="tab-5" class="tab-panel space-y-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">05. Multi-Sector AI Sentiment Radar</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Real-time NLP sentiment scoring across Cloud, Semiconductors, FinTech, and Quantum sectors.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glass-panel rounded-2xl p-5">
+                        <h3 class="text-sm sm:text-base font-bold text-white mb-4">Sector Bullish Sentiment Distribution</h3>
+                        <div class="relative w-full h-72">
+                            <canvas id="sentimentRadarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-5">
+                        <h3 class="text-sm sm:text-base font-bold text-white mb-4">Live NLP Sentiment Signals</h3>
+                        <div id="sentimentSignals" class="divide-y divide-slate-800/80"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 06: CLOUD & GPU TELEMETRY                             -->
+            <!-- ========================================================= -->
+            <section id="tab-6" class="tab-panel space-y-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">06. Cloud & GPU Cluster Telemetry</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Live infrastructure health monitoring across H100 & TPU v5p inference clusters.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="glass-card border-top-cyan rounded-2xl p-5">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase">API Edge Latency</div>
+                        <div id="telLatency" class="font-mono-code text-3xl font-extrabold text-white my-2">18.2 ms</div>
+                        <div class="text-xs text-emerald-400 font-semibold">● Sub-25ms Global SLA</div>
+                    </div>
+                    <div class="glass-card border-top-purple rounded-2xl p-5">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase">Active GPU / TPU Nodes</div>
+                        <div id="telNodes" class="font-mono-code text-3xl font-extrabold text-white my-2">128</div>
+                        <div class="text-xs text-purple-300 font-semibold">Mesh Auto-Scaling Active</div>
+                    </div>
+                    <div class="glass-card border-top-pink rounded-2xl p-5">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase">Compute CPU Load</div>
+                        <div id="telCpu" class="font-mono-code text-3xl font-extrabold text-white my-2">42.5%</div>
+                        <div class="text-xs text-pink-300 font-semibold">Optimal Thermal Envelope</div>
+                    </div>
+                    <div class="glass-card border-top-amber rounded-2xl p-5">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase">HBM3 Memory Usage</div>
+                        <div id="telMem" class="font-mono-code text-3xl font-extrabold text-white my-2">61.4%</div>
+                        <div class="text-xs text-amber-300 font-semibold">ECC Parity Verified</div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5">
+                    <h3 class="text-sm sm:text-base font-bold text-white mb-4">Real-Time Inference Latency Stream (ms)</h3>
+                    <div class="relative w-full h-60">
+                        <canvas id="latencyChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 07: CRYPTO & FX STREAM                                -->
+            <!-- ========================================================= -->
+            <section id="tab-7" class="tab-panel space-y-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">07. Digital Assets & Global FX Stream</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">High-frequency spot exchange rates and digital asset liquidity feeds.</p>
+                </div>
+                <div id="cryptoFxGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 08: SMART ALERT RULES                                 -->
+            <!-- ========================================================= -->
+            <section id="tab-8" class="tab-panel space-y-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">08. Automated Smart Alert Rules</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Create and manage real-time anomaly detection triggers for search spikes and price breakouts.</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5">
+                    <form id="alertForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <input type="text" id="alertName" placeholder="Rule Name (e.g. NVDA Breakout)" required class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <input type="text" id="alertCondition" placeholder="Trigger Condition (e.g. Price > $155)" required class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <select id="alertSeverity" class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <option value="HIGH">HIGH PRIORITY</option>
+                            <option value="CRITICAL">CRITICAL ALERT</option>
+                            <option value="MEDIUM">MEDIUM WATCH</option>
+                        </select>
+                        <button type="submit" class="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-extrabold rounded-xl px-4 py-2.5 text-sm transition cursor-pointer">
+                            + Create Alert Rule
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700/80 text-cyan-300 text-xs uppercase">
+                                <th class="py-3 px-4">Rule Name</th>
+                                <th class="py-3 px-4">Trigger Condition</th>
+                                <th class="py-3 px-4">Severity</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alertsTableBody" class="divide-y divide-slate-800/70"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 09: AI RESEARCH BRIEFS                                -->
+            <!-- ========================================================= -->
+            <section id="tab-9" class="tab-panel space-y-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">09. AI Intelligence Notes & Research Briefs</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Publish and archive executive market findings directly inside your workspace.</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5">
+                    <form id="noteForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <input type="text" id="noteTitle" placeholder="Brief Title" required class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <input type="text" id="noteSummary" placeholder="Executive Intelligence Summary..." required class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <select id="noteTag" class="bg-slate-950/90 border border-indigo-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <option value="MARKET">MARKET</option>
+                            <option value="CLOUD">CLOUD INFRA</option>
+                            <option value="GOOGLE-TRENDS">GOOGLE-TRENDS</option>
+                        </select>
+                        <button type="submit" class="bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-slate-950 font-extrabold rounded-xl px-4 py-2.5 text-sm transition cursor-pointer">
+                            + Publish Brief
+                        </button>
+                    </form>
+                </div>
+
+                <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 10: TELEMETRY SNAPSHOTS                               -->
+            <!-- ========================================================= -->
+            <section id="tab-10" class="tab-panel space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">10. Audit Logs & Telemetry Snapshots</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Timestamped telemetry checkpoints captured from the live 1-second Google & Cloud stream.</p>
+                    </div>
+                    <button onclick="captureTelemetrySnapshot()" class="bg-gradient-to-r from-cyan-400 to-purple-500 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+                        Capture Live Checkpoint Now
+                    </button>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-5 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700/80 text-cyan-300 text-xs uppercase">
+                                <th class="py-3 px-4">Checkpoint ID</th>
+                                <th class="py-3 px-4">Source Stream</th>
+                                <th class="py-3 px-4">Metric Captured</th>
+                                <th class="py-3 px-4">Recorded Value</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4">Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="telemetryHistoryBody" class="divide-y divide-slate-800/70"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 11: PREDICTIVE SIMULATOR                              -->
+            <!-- ========================================================= -->
+            <section id="tab-11" class="tab-panel space-y-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">11. AI Growth & ROI Predictive Simulator</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Interactive compound valuation calculator modeling AI portfolio and infrastructure scaling.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glass-panel rounded-2xl p-6 space-y-5">
+                        <h3 class="text-base font-bold text-white">Simulation Parameters</h3>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-slate-300">Initial Capital Allocation</span>
+                                <strong id="simCapVal" class="font-mono-code text-cyan-300">$25,000</strong>
+                            </div>
+                            <input type="range" id="simCap" min="1000" max="250000" step="1000" value="25000" oninput="runSimulation()" class="w-full accent-cyan-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-slate-300">Expected Annual AI Growth Rate</span>
+                                <strong id="simRateVal" class="font-mono-code text-purple-300">24%</strong>
+                            </div>
+                            <input type="range" id="simRate" min="5" max="80" step="1" value="24" oninput="runSimulation()" class="w-full accent-purple-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-slate-300">Projection Horizon (Years)</span>
+                                <strong id="simYearsVal" class="font-mono-code text-pink-300">5 Years</strong>
+                            </div>
+                            <input type="range" id="simYears" min="1" max="15" step="1" value="5" oninput="runSimulation()" class="w-full accent-pink-400 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-6 flex flex-col items-center justify-center text-center bg-gradient-to-br from-cyan-950/40 via-slate-900/80 to-purple-950/40">
+                        <span class="text-xs font-bold tracking-widest text-slate-400 uppercase">Estimated Future Valuation</span>
+                        <div id="simFutureVal" class="font-mono-code text-3xl sm:text-5xl font-extrabold text-cyan-300 my-4">$73,290.62</div>
+                        <div id="simProfitVal" class="text-sm font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-400/30 px-4 py-1.5 rounded-full">
+                            Net Projected Gain: +$48,290.62
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- TAB 12: SYSTEM & API CONFIG                               -->
+            <!-- ========================================================= -->
+            <section id="tab-12" class="tab-panel space-y-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold gradient-title">12. System Architecture & Stream Controls</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Manage live 1-second polling cadence, inspect telemetry diagnostics, or reset workspace state.</p>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
+                            <div class="text-xs text-slate-400">Telemetry Engine</div>
+                            <div class="text-sm font-bold text-white mt-1">AETHERPULSE Real-Time JS/Chart</div>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
+                            <div class="text-xs text-slate-400">State Persistence</div>
+                            <div class="text-sm font-bold text-cyan-300 mt-1">Browser LocalStorage Synced</div>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
+                            <div class="text-xs text-slate-400">Refresh Cadence</div>
+                            <div class="text-sm font-bold text-emerald-400 mt-1">1,000ms (1 Second Tick)</div>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
+                            <div class="text-xs text-slate-400">Active Modules</div>
+                            <div class="text-sm font-bold text-pink-400 mt-1">12 / 12 Modules Online</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button id="toggleStreamBtn" onclick="toggleStream()" class="bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
+                            Pause Live 1s Stream
+                        </button>
+                        <button onclick="resetWorkspaceData()" class="bg-rose-500/20 border border-rose-500/50 text-rose-300 hover:bg-rose-500/30 font-bold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
+                            Reset Demo Workspace Data
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+        Action completed
+    </div>
+
+    <script>
+        // ==========================================
+        // STATE & INITIAL DATA
+        // ==========================================
+        let isStreaming = true;
+        let mainLiveChart = null;
+        let latencyChart = null;
+        let sentimentRadarChart = null;
+
+        const MARKET_INSTRUMENTS = [
+            { symbol: "GOOGL", name: "Alphabet Inc. (Google)", price: 198.45, base: 194.20, vol: "32.8M", type: "EQUITY" },
+            { symbol: "NVDA", name: "NVIDIA Corporation", price: 149.30, base: 143.50, vol: "56.1M", type: "EQUITY" },
+            { symbol: "MSFT", name: "Microsoft Corporation", price: 452.80, base: 448.10, vol: "21.9M", type: "EQUITY" },
+            { symbol: "AMZN", name: "Amazon.com Inc.", price: 215.40, base: 211.00, vol: "37.4M", type: "EQUITY" },
+            { symbol: "AAPL", name: "Apple Inc.", price: 237.15, base: 235.40, vol: "40.2M", type: "EQUITY" },
+            { symbol: "NIFTY50", name: "NSE Nifty 50 Index", price: 24910.50, base: 24720.00, vol: "INDEX", type: "EQUITY" },
+            { symbol: "BTC", name: "Bitcoin Spot Index", price: 96540.00, base: 95100.00, vol: "$49.4B", type: "CRYPTO" },
+            { symbol: "ETH", name: "Ethereum Spot Index", price: 3492.60, base: 3415.00, vol: "$20.1B", type: "CRYPTO" },
+            { symbol: "SOL", name: "Solana Spot Index", price: 238.40, base: 229.80, vol: "$8.9B", type: "CRYPTO" },
+            { symbol: "USDINR", name: "USD / INR Spot FX", price: 84.64, base: 84.55, vol: "FX-LIVE", type: "FX" }
+        ];
+
+        const GOOGLE_TRENDS = [
+            { topic: "Gemini Enterprise AI Agents", region: "Global", score: 96, growth: "+420%" },
+            { topic: "Serverless Postgres Vector Search", region: "US / India", score: 89, growth: "+295%" },
+            { topic: "Quantum Chip Willow Benchmarks", region: "Global", score: 93, growth: "+350%" },
+            { topic: "Real-Time Edge Inference APIs", region: "North America", score: 87, growth: "+215%" },
+            { topic: "Hyderabad AI & Cloud Tech Hub", region: "India", score: 92, growth: "+330%" },
+            { topic: "Autonomous Multi-Agent Workflows", region: "Europe / Asia", score: 90, growth: "+275%" }
+        ];
+
+        const DEFAULT_WATCHLIST = [
+            { id: 1, symbol: "GOOGL", asset_name: "Alphabet Inc. (Google)", category: "AI & Cloud", target_price: 215.00, current_price: 198.45, change_percent: 2.19 },
+            { id: 2, symbol: "NVDA", asset_name: "NVIDIA Corporation", category: "Semiconductors", target_price: 165.00, current_price: 149.30, change_percent: 4.04 },
+            { id: 3, symbol: "MSFT", asset_name: "Microsoft Corporation", category: "AI & Cloud", target_price: 480.00, current_price: 452.80, change_percent: 1.05 },
+            { id: 4, symbol: "BTC", asset_name: "Bitcoin Spot Index", category: "Digital Assets", target_price: 105000.00, current_price: 96540.00, change_percent: 1.51 }
+        ];
+
+        const DEFAULT_ALERTS = [
+            { id: 1, rule_name: "Google Search Velocity Surge", condition_text: "AI Search Velocity > 90 / 100", severity: "HIGH" },
+            { id: 2, rule_name: "GPU Cluster Latency Guard", condition_text: "Inference Latency > 35.0 ms", severity: "CRITICAL" },
+            { id: 3, rule_name: "GOOGL Breakout Trigger", condition_text: "Price crosses $200.00 USD", severity: "MEDIUM" }
+        ];
+
+        const DEFAULT_NOTES = [
+            { id: 1, title: "Q4 Global AI Inference Surge", summary: "Cloud GPU inference requests rose 38% across Asia-Pacific and North American edge nodes.", tag: "CLOUD" },
+            { id: 2, title: "Search Velocity & Semiconductor Alpha", summary: "Real-time Google Search spikes for enterprise AI agents show strong 48h correlation with chip volume.", tag: "GOOGLE-TRENDS" },
+            { id: 3, title: "Serverless Database Scaling Trends", summary: "Auto-scaling serverless SQL workloads reduced cold-start latency by 62% across burst traffic.", tag: "MARKET" }
+        ];
+
+        let watchlistData = JSON.parse(localStorage.getItem("ap_watchlist")) || [...DEFAULT_WATCHLIST];
+        let alertsData = JSON.parse(localStorage.getItem("ap_alerts")) || [...DEFAULT_ALERTS];
+        let notesData = JSON.parse(localStorage.getItem("ap_notes")) || [...DEFAULT_NOTES];
+        let snapshotsData = JSON.parse(localStorage.getItem("ap_snapshots")) || [
+            { id: 101, source: "GOOGLE_LIVE_STREAM", metric: "Google Search Velocity Index", value: "91.40", status: "VERIFIED", time: new Date().toLocaleTimeString() }
+        ];
+
+        let latestGoogleIndex = 89.42;
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            setupNavigation();
+            initCharts();
+            renderWatchlist();
+            renderAlerts();
+            renderNotes();
+            renderSnapshots();
+            runSimulation();
+
+            // Start 1-second real-time update cycle
+            tickLiveStream();
+            setInterval(() => {
+                if (isStreaming) tickLiveStream();
+            }, 1000);
+
+            // Form event listeners
+            document.getElementById("watchlistForm").addEventListener("submit", handleAddWatchlist);
+            document.getElementById("alertForm").addEventListener("submit", handleAddAlert);
+            document.getElementById("noteForm").addEventListener("submit", handleAddNote);
+        });
+
+        // ==========================================
+        // 12-TAB NAVIGATION & MOBILE DRAWER
+        // ==========================================
+        function setupNavigation() {
+            const tabButtons = document.querySelectorAll(".tab-btn");
+            const tabPanels = document.querySelectorAll(".tab-panel");
+            const sidebarDrawer = document.getElementById("sidebarDrawer");
+            const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+
+            mobileMenuBtn.addEventListener("click", () => {
+                sidebarDrawer.classList.toggle("hidden");
+            });
+
+            tabButtons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    tabButtons.forEach((b) => b.classList.remove("active"));
+                    tabPanels.forEach((p) => p.classList.remove("active"));
+
+                    btn.classList.add("active");
+                    const targetId = btn.getAttribute("data-tab");
+                    document.getElementById(targetId).classList.add("active");
+
+                    if (window.innerWidth < 1024) {
+                        sidebarDrawer.classList.add("hidden");
+                    }
+                });
+            });
+        }
+
+        // ==========================================
+        // CHART.JS INITIALIZATION
+        // ==========================================
+        function initCharts() {
+            const ctxMain = document.getElementById("mainLiveChart").getContext("2d");
+            mainLiveChart = new Chart(ctxMain, {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: "Google Search Velocity Index",
+                            data: [],
+                            borderColor: "#00f5d4",
+                            backgroundColor: "rgba(0, 245, 212, 0.15)",
+                            borderWidth: 2.5,
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 2
+                        },
+                        {
+                            label: "Global AI Sentiment (%)",
+                            data: [],
+                            borderColor: "#f15bb5",
+                            backgroundColor: "rgba(241, 91, 181, 0.12)",
+                            borderWidth: 2.5,
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    plugins: { legend: { labels: { color: "#e2e8f0", font: { size: 12 } } } },
+                    scales: {
+                        x: { ticks: { color: "#94a3b8", maxRotation: 0 }, grid: { color: "rgba(255,255,255,0.05)" } },
+                        y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.05)" }, min: 55, max: 102 }
+                    }
+                }
+            });
+
+            const ctxLat = document.getElementById("latencyChart").getContext("2d");
+            latencyChart = new Chart(ctxLat, {
+                type: "bar",
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: "Edge Inference Latency (ms)",
+                            data: [],
+                            backgroundColor: "#9b5de5",
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    plugins: { legend: { labels: { color: "#e2e8f0" } } },
+                    scales: {
+                        x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+                        y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.05)" }, min: 0, max: 35 }
+                    }
+                }
+            });
+
+            const ctxRadar = document.getElementById("sentimentRadarChart").getContext("2d");
+            sentimentRadarChart = new Chart(ctxRadar, {
+                type: "radar",
+                data: {
+                    labels: ["Generative AI", "Cloud Infra", "Semiconductors", "Cybersecurity", "Quantum", "FinTech"],
+                    datasets: [
+                        {
+                            label: "Live Sector Bullish Score",
+                            data: [94, 88, 95, 83, 81, 86],
+                            borderColor: "#00f5d4",
+                            backgroundColor: "rgba(0, 245, 212, 0.22)",
+                            pointBackgroundColor: "#f15bb5"
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: "rgba(255,255,255,0.12)" },
+                            grid: { color: "rgba(255,255,255,0.12)" },
+                            pointLabels: { color: "#f8fafc", font: { size: 11, weight: "bold" } },
+                            ticks: { display: false },
+                            min: 50,
+                            max: 100
+                        }
+                    },
+                    plugins: { legend: { labels: { color: "#e2e8f0" } } }
+                }
+            });
+        }
+
+        function pushChartPoint(chart, label, values) {
+            if (!chart) return;
+            chart.data.labels.push(label);
+            values.forEach((v, i) => chart.data.datasets[i].data.push(v));
+            if (chart.data.labels.length > 20) {
+                chart.data.labels.shift();
+                chart.data.datasets.forEach((ds) => ds.data.shift());
+            }
+            chart.update();
+        }
+
+        // ==========================================
+        // 1-SECOND REAL-TIME TELEMETRY ENGINE
+        // ==========================================
+        function tickLiveStream() {
+            const now = new Date();
+            const timeStr = now.toTimeString().split(" ")[0];
+            const wave = Math.sin(now.getTime() / 4000);
+
+            document.getElementById("liveClock").textContent = timeStr;
+
+            // Update Market Instruments dynamically every second
+            MARKET_INSTRUMENTS.forEach((item) => {
+                let step = 0;
+                if (item.symbol === "BTC") step = (Math.random() - 0.48) * 65;
+                else if (item.symbol === "ETH") step = (Math.random() - 0.48) * 5.2;
+                else if (item.symbol === "NIFTY50") step = (Math.random() - 0.48) * 14.5;
+                else if (item.symbol === "USDINR") step = (Math.random() - 0.5) * 0.03;
+                else step = (Math.random() - 0.48) * 0.42;
+
+                item.price = Math.max(0.01, Number((item.price + step).toFixed(2)));
+                item.change_pct = Number((((item.price - item.base) / item.base) * 100).toFixed(2));
+            });
+
+            // Sync live prices into Watchlist items
+            watchlistData.forEach((wl) => {
+                const match = MARKET_INSTRUMENTS.find((m) => m.symbol === wl.symbol);
+                if (match) {
+                    wl.current_price = match.price;
+                    wl.change_percent = match.change_pct;
+                } else {
+                    const drift = (Math.random() - 0.48) * 0.35;
+                    wl.current_price = Math.max(1, Number((wl.current_price + drift).toFixed(2)));
+                }
+            });
+            renderWatchlist();
+
+            // Dynamic Google & Cloud Telemetry Metrics
+            latestGoogleIndex = Number((89.2 + wave * 3.8 + (Math.random() - 0.5) * 1.4).toFixed(2));
+            const aiTokens = Math.floor(61500 + wave * 4200 + Math.random() * 5800);
+            const streamQps = Math.floor(1780 + Math.random() * 480);
+            const globalSentiment = Number((77.4 + wave * 4.1 + (Math.random() - 0.5) * 1.5).toFixed(1));
+            const latencyMs = Number((17.8 + Math.random() * 6.4).toFixed(1));
+            const activeNodes = 126 + Math.floor(Math.random() * 7);
+            const cpuLoad = Number((41.2 + Math.random() * 9.5).toFixed(1));
+            const memUsage = Number((60.8 + Math.random() * 3.2).toFixed(1));
+
+            // Update KPIs
+            document.getElementById("kpiGoogleIndex").textContent = latestGoogleIndex.toFixed(2);
+            document.getElementById("kpiTokens").textContent = aiTokens.toLocaleString();
+            document.getElementById("kpiNeonQps").textContent = streamQps.toLocaleString();
+            document.getElementById("kpiSentiment").textContent = globalSentiment.toFixed(1) + "%";
+
+            // Update Sidebar & Tab 6 Telemetry
+            document.getElementById("sidebarLatency").textContent = latencyMs + " ms";
+            document.getElementById("sidebarQps").textContent = streamQps.toLocaleString() + "/s";
+            document.getElementById("telLatency").textContent = latencyMs + " ms";
+            document.getElementById("telNodes").textContent = activeNodes;
+            document.getElementById("telCpu").textContent = cpuLoad + "%";
+            document.getElementById("telMem").textContent = memUsage + "%";
+
+            // Update Top Marquee Ticker
+            const tickerString = MARKET_INSTRUMENTS.map(
+                (m) => `${m.symbol}: ${m.symbol === "USDINR" ? "₹" : "$"}${m.price.toLocaleString()} (${m.change_pct >= 0 ? "+" : ""}${m.change_pct}%)`
+            ).join("   •   ");
+            document.getElementById("topTickerTrack").textContent = `GOOGLE REAL-TIME STREAM  •  ${tickerString}   •   ${tickerString}`;
+
+            // Update Live Charts
+            pushChartPoint(mainLiveChart, timeStr, [latestGoogleIndex, globalSentiment]);
+            pushChartPoint(latencyChart, timeStr, [latencyMs]);
+
+            // Render Executive Movers
+            document.getElementById("execMarketList").innerHTML = MARKET_INSTRUMENTS.slice(0, 5)
+                .map(
+                    (m) => `
+                <div class="flex items-center justify-between py-2.5">
+                    <div>
+                        <div class="font-mono-code font-bold text-sm text-amber-300">${m.symbol}</div>
+                        <div class="text-xs text-slate-400">${m.name}</div>
+                    </div>
+                    <div class="text-right font-mono-code">
+                        <div class="text-sm font-bold text-white">$${m.price.toLocaleString()}</div>
+                        <div class="text-xs font-semibold ${m.change_pct >= 0 ? "text-emerald-400" : "text-rose-400"}">
+                            ${m.change_pct >= 0 ? "▲" : "▼"} ${Math.abs(m.change_pct)}%
+                        </div>
+                    </div>
+                </div>`
+                )
+                .join("");
+
+            // Render Tab 2: Google Live Trends
+            document.getElementById("googleTrendsBody").innerHTML = GOOGLE_TRENDS.map((t) => {
+                const liveScore = Math.min(100, Math.max(60, t.score + Math.floor(Math.random() * 5 - 2)));
+                const qps = Math.floor(2400 + Math.random() * 6800);
+                return `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="py-3.5 px-4 font-bold text-white">${t.topic}</td>
+                    <td class="py-3.5 px-4 text-slate-300">${t.region}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">${liveScore} / 100</span>
+                    </td>
+                    <td class="py-3.5 px-4 font-mono-code text-slate-200">${qps.toLocaleString()} req/s</td>
+                    <td class="py-3.5 px-4 font-bold text-emerald-400">${t.growth}</td>
+                </tr>`;
+            }).join("");
+
+            // Render Tab 3: Full Markets Grid
+            document.getElementById("fullMarketCards").innerHTML = MARKET_INSTRUMENTS.filter((m) => m.type === "EQUITY")
+                .map(
+                    (m) => `
+                <div class="glass-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-mono-code font-extrabold text-amber-300 text-base">${m.symbol}</span>
+                        <span class="font-mono-code text-xs font-bold px-2 py-0.5 rounded ${m.change_pct >= 0 ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">
+                            ${m.change_pct >= 0 ? "+" : ""}${m.change_pct}%
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-400 mb-3">${m.name}</div>
+                    <div class="font-mono-code text-2xl font-extrabold text-white">$${m.price.toLocaleString()}</div>
+                    <div class="text-[11px] text-slate-400 mt-2">24h Volume: ${m.vol}</div>
+                </div>`
+                )
+                .join("");
+
+            // Render Tab 7: Crypto & FX Grid
+            document.getElementById("cryptoFxGrid").innerHTML = MARKET_INSTRUMENTS.filter((m) => m.type !== "EQUITY")
+                .map(
+                    (m) => `
+                <div class="glass-card border-top-purple rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-mono-code font-extrabold text-cyan-300 text-base">${m.symbol}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/40">SPOT LIVE</span>
+                    </div>
+                    <div class="text-xs text-slate-400 mb-2">${m.name}</div>
+                    <div class="font-mono-code text-2xl font-extrabold text-white">${m.symbol === "USDINR" ? "₹" : "$"}${m.price.toLocaleString()}</div>
+                    <div class="text-xs font-bold mt-2 ${m.change_pct >= 0 ? "text-emerald-400" : "text-rose-400"}">
+                        ${m.change_pct >= 0 ? "▲" : "▼"} ${Math.abs(m.change_pct)}% Live Delta
+                    </div>
+                </div>`
+                )
+                .join("");
+
+            // Render Tab 5: Sentiment Signals
+            document.getElementById("sentimentSignals").innerHTML = GOOGLE_TRENDS.slice(0, 5)
+                .map(
+                    (t) => `
+                <div class="flex items-center justify-between py-3">
+                    <div>
+                        <div class="text-sm font-semibold text-white">${t.topic}</div>
+                        <div class="text-xs text-slate-400">Region: ${t.region}</div>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        Bullish (${t.score}%)
+                    </span>
+                </div>`
+                )
+                .join("");
+        }
+
+        // ==========================================
+        // WATCHLIST CRUD (TAB 04)
+        // ==========================================
+        function renderWatchlist() {
+            const tbody = document.getElementById("watchlistTableBody");
+            tbody.innerHTML = watchlistData
+                .map(
+                    (row) => `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="py-3.5 px-4 font-mono-code font-bold text-amber-300">${row.symbol}</td>
+                    <td class="py-3.5 px-4 font-semibold text-white">${row.asset_name}</td>
+                    <td class="py-3.5 px-4"><span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/30">${row.category}</span></td>
+                    <td class="py-3.5 px-4 font-mono-code text-slate-300">$${Number(row.target_price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-3.5 px-4 font-mono-code font-bold text-white">$${Number(row.current_price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-3.5 px-4 font-mono-code font-bold ${row.change_percent >= 0 ? "text-emerald-400" : "text-rose-400"}">
+                        ${row.change_percent >= 0 ? "+" : ""}${row.change_percent}%
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <button onclick="deleteWatchlistItem(${row.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 text-xs font-bold cursor-pointer">
+                            Remove
+                        </button>
+                    </td>
+                </tr>`
+                )
+                .join("");
+        }
+
+        function handleAddWatchlist(e) {
+            e.preventDefault();
+            const symbol = document.getElementById("wlSymbol").value.toUpperCase().trim();
+            const asset_name = document.getElementById("wlName").value.trim();
+            const category = document.getElementById("wlCategory").value;
+            const target_price = parseFloat(document.getElementById("wlTarget").value);
+
+            const existingMarket = MARKET_INSTRUMENTS.find((m) => m.symbol === symbol);
+            const current_price = existingMarket ? existingMarket.price : Number((target_price * 0.94).toFixed(2));
+            const change_percent = existingMarket ? existingMarket.change_pct : Number((Math.random() * 4 - 1).toFixed(2));
+
+            watchlistData.unshift({
+                id: Date.now(),
+                symbol,
+                asset_name,
+                category,
+                target_price,
+                current_price,
+                change_percent
+            });
+
+            localStorage.setItem("ap_watchlist", JSON.stringify(watchlistData));
+            e.target.reset();
+            renderWatchlist();
+            showToast(`Added ${symbol} to Watchlist!`);
+        }
+
+        function deleteWatchlistItem(id) {
+            watchlistData = watchlistData.filter((item) => item.id !== id);
+            localStorage.setItem("ap_watchlist", JSON.stringify(watchlistData));
+            renderWatchlist();
+            showToast("Asset removed from Watchlist.");
+        }
+
+        // ==========================================
+        // SMART ALERT RULES (TAB 08)
+        // ==========================================
+        function renderAlerts() {
+            document.getElementById("alertsTableBody").innerHTML = alertsData
+                .map(
+                    (r) => `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="py-3.5 px-4 font-bold text-white">${r.rule_name}</td>
+                    <td class="py-3.5 px-4 font-mono-code text-slate-300">${r.condition_text}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${r.severity === "CRITICAL" ? "bg-rose-500/20 text-rose-300 border border-rose-500/40" : "bg-amber-500/20 text-amber-300 border border-amber-500/40"}">
+                            ${r.severity}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs font-bold text-emerald-400">● ARMED</td>
+                    <td class="py-3.5 px-4">
+                        <button onclick="deleteAlert(${r.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold cursor-pointer">Delete</button>
+                    </td>
+                </tr>`
+                )
+                .join("");
+        }
+
+        function handleAddAlert(e) {
+            e.preventDefault();
+            alertsData.unshift({
+                id: Date.now(),
+                rule_name: document.getElementById("alertName").value.trim(),
+                condition_text: document.getElementById("alertCondition").value.trim(),
+                severity: document.getElementById("alertSeverity").value
+            });
+            localStorage.setItem("ap_alerts", JSON.stringify(alertsData));
+            e.target.reset();
+            renderAlerts();
+            showToast("New Smart Alert Rule armed!");
+        }
+
+        function deleteAlert(id) {
+            alertsData = alertsData.filter((a) => a.id !== id);
+            localStorage.setItem("ap_alerts", JSON.stringify(alertsData));
+            renderAlerts();
+            showToast("Alert rule deleted.");
+        }
+
+        // ==========================================
+        // AI RESEARCH BRIEFS (TAB 09)
+        // ==========================================
+        function renderNotes() {
+            document.getElementById("notesGrid").innerHTML = notesData
+                .map(
+                    (n) => `
+                <div class="glass-card border-top-purple rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">${n.tag}</span>
+                            <button onclick="deleteNote(${n.id})" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">✕</button>
+                        </div>
+                        <h4 class="text-base font-bold text-white mb-2">${n.title}</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${n.summary}</p>
+                    </div>
+                </div>`
+                )
+                .join("");
+        }
+
+        function handleAddNote(e) {
+            e.preventDefault();
+            notesData.unshift({
+                id: Date.now(),
+                title: document.getElementById("noteTitle").value.trim(),
+                summary: document.getElementById("noteSummary").value.trim(),
+                tag: document.getElementById("noteTag").value
+            });
+            localStorage.setItem("ap_notes", JSON.stringify(notesData));
+            e.target.reset();
+            renderNotes();
+            showToast("Research Brief published!");
+        }
+
+        function deleteNote(id) {
+            notesData = notesData.filter((n) => n.id !== id);
+            localStorage.setItem("ap_notes", JSON.stringify(notesData));
+            renderNotes();
+            showToast("Research Brief removed.");
+        }
+
+        // ==========================================
+        // TELEMETRY SNAPSHOTS (TAB 10)
+        // ==========================================
+        function captureTelemetrySnapshot() {
+            const snap = {
+                id: Math.floor(100 + Math.random() * 900),
+                source: "GOOGLE_LIVE_STREAM",
+                metric: "Google Search Velocity Index",
+                value: latestGoogleIndex.toFixed(2),
+                status: "VERIFIED",
+                time: new Date().toLocaleTimeString()
+            };
+            snapshotsData.unshift(snap);
+            if (snapshotsData.length > 20) snapshotsData.pop();
+            localStorage.setItem("ap_snapshots", JSON.stringify(snapshotsData));
+            renderSnapshots();
+            showToast(`Snapshot Captured: ${snap.value}`);
+        }
+
+        function renderSnapshots() {
+            document.getElementById("telemetryHistoryBody").innerHTML = snapshotsData
+                .map(
+                    (s) => `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="py-3.5 px-4 font-mono-code text-cyan-300">#CHK-${s.id}</td>
+                    <td class="py-3.5 px-4 text-slate-300">${s.source}</td>
+                    <td class="py-3.5 px-4 font-semibold text-white">${s.metric}</td>
+                    <td class="py-3.5 px-4 font-mono-code font-bold text-amber-300">${s.value}</td>
+                    <td class="py-3.5 px-4 text-xs font-bold text-emerald-400">✓ ${s.status}</td>
+                    <td class="py-3.5 px-4 font-mono-code text-xs text-slate-400">${s.time}</td>
+                </tr>`
+                )
+                .join("");
+        }
+
+        // ==========================================
+        // PREDICTIVE SIMULATOR (TAB 11)
+        // ==========================================
+        function runSimulation() {
+            const cap = Number(document.getElementById("simCap").value);
+            const rate = Number(document.getElementById("simRate").value);
+            const years = Number(document.getElementById("simYears").value);
+
+            document.getElementById("simCapVal").textContent = "$" + cap.toLocaleString();
+            document.getElementById("simRateVal").textContent = rate + "%";
+            document.getElementById("simYearsVal").textContent = years + (years === 1 ? " Year" : " Years");
+
+            const future = cap * Math.pow(1 + rate / 100, years);
+            const gain = future - cap;
+
+            document.getElementById("simFutureVal").textContent =
+                "$" + future.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById("simProfitVal").textContent =
+                "Net Projected Gain: +$" + gain.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // ==========================================
+        // STREAM CONTROLS & TOAST (TAB 12)
+        // ==========================================
+        function toggleStream() {
+            isStreaming = !isStreaming;
+            const btn = document.getElementById("toggleStreamBtn");
+            const statusText = document.getElementById("streamStatusText");
+            const dot = document.getElementById("streamDot");
+
+            if (isStreaming) {
+                btn.textContent = "Pause Live 1s Stream";
+                statusText.textContent = "LIVE • 1s SYNC";
+                dot.classList.add("live-dot", "bg-emerald-400");
+                dot.classList.remove("bg-amber-400");
+                tickLiveStream();
+                showToast("Live 1-second stream resumed.");
+            } else {
+                btn.textContent = "Resume Live 1s Stream";
+                statusText.textContent = "PAUSED";
+                dot.classList.remove("live-dot", "bg-emerald-400");
+                dot.classList.add("bg-amber-400");
+                showToast("Live stream paused.");
+            }
+        }
+
+        function resetWorkspaceData() {
+            localStorage.removeItem("ap_watchlist");
+            localStorage.removeItem("ap_alerts");
+            localStorage.removeItem("ap_notes");
+            localStorage.removeItem("ap_snapshots");
+            watchlistData = [...DEFAULT_WATCHLIST];
+            alertsData = [...DEFAULT_ALERTS];
+            notesData = [...DEFAULT_NOTES];
+            snapshotsData = [
+                { id: 101, source: "GOOGLE_LIVE_STREAM", metric: "Google Search Velocity Index", value: "91.40", status: "VERIFIED", time: new Date().toLocaleTimeString() }
+            ];
+            renderWatchlist();
+            renderAlerts();
+            renderNotes();
+            renderSnapshots();
+            showToast("Workspace reset to defaults.");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.remove("opacity-0");
+            toast.classList.add("opacity-100");
+            setTimeout(() => {
+                toast.classList.remove("opacity-100");
+                toast.classList.add("opacity-0");
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
